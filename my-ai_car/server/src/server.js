@@ -6,6 +6,8 @@ const path = require("path")
 
 const app = express()
 
+
+// Make it possible for the front-end to send in JSON format
 app.use(express.json());
 
 //Routes for the apis
