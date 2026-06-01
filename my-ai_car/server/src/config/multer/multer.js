@@ -13,3 +13,8 @@ const storage = multer.diskStorage({
         cb(null, `${Date.now()}${path.extname(file.originalname)}`);
     },
 });
+
+//Export the multer middleware 
+
+const upload = multer({ storage })
+module.exports = upload
