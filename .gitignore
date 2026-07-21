@@ -12,6 +12,14 @@ dist
 dist-ssr
 *.local
 
+# Runtime-generated uploads (keep the folder, ignore its contents)
+my-ai_car/server/uploads/car-images/*
+!my-ai_car/server/uploads/car-images/.gitkeep
+
+# Environment variables
+.env
+.env.local
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
