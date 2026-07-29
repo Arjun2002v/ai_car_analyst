@@ -6,7 +6,11 @@ const upload = require("../config/multer");
 
 const routes = express.Router();
 
-const OLLAMA_URL = process.env.OLLAMA_URL || "http://localhost:11434/api/generate";
+// Use 127.0.0.1 rather than "localhost": Node's fetch (undici) resolves
+// "localhost" to ::1 first, and Ollama only listens on IPv4 by default, which
+// makes every call fail instantly with ECONNREFUSED on machines where the
+// IPv6 loopback resolves but isn't actually listened on.
+const OLLAMA_URL = process.env.OLLAMA_URL || "http://127.0.0.1:11434/api/generate";
 const OLLAMA_MODEL = process.env.OLLAMA_MODEL || "gemma3";
 const PUBLIC_URL = process.env.PUBLIC_URL || "http://localhost:5000";
 

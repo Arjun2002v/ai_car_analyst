@@ -3,11 +3,11 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "dev:client": "npm run dev --prefix my-ai_car/client",
-    "dev:server": "npm start --prefix my-ai_car/server",
+    "dev:client": "cd my-ai_car/client && npm run dev",
+    "dev:server": "cd my-ai_car/server && npm start",
     "dev": "concurrently \"npm run dev:client\" \"npm run dev:server\"",
-    "install:all": "npm install --prefix my-ai_car/client && npm install --prefix my-ai_car/server",
-    "build:client": "npm run build --prefix my-ai_car/client"
+    "install:all": "npm install && cd my-ai_car/client && npm install && cd ../server && npm install",
+    "build:client": "cd my-ai_car/client && npm run build"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

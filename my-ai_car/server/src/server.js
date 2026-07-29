@@ -13,7 +13,22 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://localhost:5173";
 
-app.use(cors({ origin: CLIENT_ORIGIN }));
+// Vite auto-increments its port (5173 -> 5174 -> ...) whenever the default is
+// already taken by another local project, so a single hardcoded origin is too
+// brittle for local dev. Trust the configured origin plus any localhost/127.0.0.1
+// origin regardless of port; anything else is rejected.
+const LOCALHOST_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1):\d+$/;
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || origin === CLIENT_ORIGIN || LOCALHOST_ORIGIN.test(origin)) {
+        return callback(null, true);
+      }
+      callback(new Error("Not allowed by CORS"));
+    },
+  }),
+);
 app.use(express.json());
 
 // Simple health check so the client can show a "backend connected" state

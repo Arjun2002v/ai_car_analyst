@@ -146,8 +146,8 @@ Server environment variables (see `my-ai_car/server/.env.example`):
 | ----------------- | ----------------------------------------- | ------------------------------------- |
 | `PORT`            | `5000`                                    | Port the API listens on               |
 | `PUBLIC_URL`       | `http://localhost:5000`                   | Base URL used to build image links    |
-| `CLIENT_ORIGIN`    | `http://localhost:5173`                   | Allowed CORS origin                   |
-| `OLLAMA_URL`       | `http://localhost:11434/api/generate`     | Ollama endpoint                       |
+| `CLIENT_ORIGIN`    | `http://localhost:5173`                   | Allowed CORS origin (any `localhost`/`127.0.0.1` origin is also allowed, since Vite auto-picks the next free port if 5173 is taken) |
+| `OLLAMA_URL`       | `http://127.0.0.1:11434/api/generate`     | Ollama endpoint                       |
 | `OLLAMA_MODEL`     | `gemma3`                                  | Vision model to use                   |
 
 Client environment variable (optional, in `my-ai_car/client/.env`):
@@ -155,6 +155,22 @@ Client environment variable (optional, in `my-ai_car/client/.env`):
 | Variable        | Default                 | Description                  |
 | ---------------- | ------------------------ | ----------------------------- |
 | `VITE_API_URL`   | `http://localhost:5000` | Base URL of the backend API   |
+
+## Troubleshooting
+
+- **`"Failed to analyze image. Is Ollama running locally on port 11434?"` even though Ollama is running.**
+  Node's `fetch` resolves the hostname `localhost` to the IPv6 loopback (`::1`) first. Ollama listens on IPv4
+  (`127.0.0.1`) only by default, so the connection is refused instantly. This is why the server talks to Ollama
+  via `127.0.0.1` instead of `localhost` (see `OLLAMA_URL` above) — if you override it, use an IP, not `localhost`.
+- **Header shows "Backend offline" / uploads fail silently even though the server is running.**
+  Usually a CORS mismatch: the client's Vite dev server auto-increments its port (5173 → 5174 → 5175 → ...)
+  whenever an earlier port is already taken by another local project. The server accepts any `localhost`/`127.0.0.1`
+  origin for exactly this reason — if you still hit this, check the browser console for a CORS error and confirm
+  `CLIENT_ORIGIN` (or the port your client actually started on) lines up.
+- **`ollama pull gemma3` is required before the first run** — the app fails every request until the vision model is
+  actually pulled, not just Ollama running.
+- **`npm run dev` fails with `'concurrently' is not recognized`.** Run `npm run install:all` from the repo root — it
+  installs the root workspace's own dependencies (`concurrently`) in addition to the client and server.
 
 ## Roadmap
 
