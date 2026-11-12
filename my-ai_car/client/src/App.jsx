@@ -113,6 +113,14 @@ function App() {
       <Header backendStatus={backendStatus} />
 
       <main>
+        <section className="hero">
+          <h1>Know what&rsquo;s wrong with your car.</h1>
+          <p>
+            Snap a photo of the problem. A local AI mechanic reads it and gives you a clear
+            diagnosis — what it sees, the likely cause, the fix, and how urgent it is.
+          </p>
+        </section>
+
         <HowItWorks />
 
         <section className="workspace card">

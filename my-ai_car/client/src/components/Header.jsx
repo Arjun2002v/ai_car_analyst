@@ -23,10 +23,7 @@ export default function Header({ backendStatus }) {
             <circle cx="17" cy="16" r="0.9" fill="currentColor" />
           </svg>
         </span>
-        <div>
-          <p className="app-header-title">AI Car Analyst</p>
-          <p className="app-header-tagline">Snap a photo, get an instant mechanic-style diagnosis</p>
-        </div>
+        <p className="app-header-title">AI Car Analyst</p>
       </div>
 
       <div className="app-header-actions">
