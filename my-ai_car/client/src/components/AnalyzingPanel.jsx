@@ -20,10 +20,9 @@ export default function AnalyzingPanel() {
 
   return (
     <div className="analyzing-panel" role="status" aria-live="polite">
-      <div className="analyzing-spinner" aria-hidden="true" />
       <p className="analyzing-message">{MESSAGES[messageIndex]}</p>
       <p className="analyzing-hint">
-        Running locally via Ollama — this can take up to a minute on CPU.
+        The model runs on your computer, so this can take up to a minute.
       </p>
     </div>
   )
