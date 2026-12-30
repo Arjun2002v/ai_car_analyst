@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import CarFront from './components/CarFront'
 import Header from './components/Header'
 import HowItWorks from './components/HowItWorks'
 import UploadZone from './components/UploadZone'
@@ -108,80 +109,91 @@ function App() {
     }
   }, [file])
 
+  if (status === STATUS.SUCCESS && result) {
+    return (
+      <div className="app-shell">
+        <div className="masthead">
+          <Header backendStatus={backendStatus} />
+        </div>
+        <main>
+          <DiagnosisResult
+            diagnosis={result.diagnosis}
+            imageUrl={previewUrl || result.file?.url}
+            onReset={handleReset}
+          />
+        </main>
+        <Footer />
+      </div>
+    )
+  }
+
   return (
     <div className="app-shell">
-      <Header backendStatus={backendStatus} />
-
       <main>
-        <section className="hero">
-          <h1>Know what&rsquo;s wrong with your car.</h1>
-          <p>
-            Snap a photo of the problem. A local AI mechanic reads it and gives you a clear
-            diagnosis — what it sees, the likely cause, the fix, and how urgent it is.
-          </p>
+        <section className="masthead">
+          <Header backendStatus={backendStatus} />
+
+          <div className="hero">
+            <h1>Know what&rsquo;s wrong with your car</h1>
+            <p>
+              Take a photo of the problem. An AI model on your own computer tells you what it
+              sees, the likely cause, how to fix it and how urgent it is.
+            </p>
+          </div>
+
+          <div className={`stage is-${status}`}>
+            <CarFront />
+            <div className="bay">
+              {status !== STATUS.IDLE && (
+                <ProcessSteps currentIndex={stepIndex} isError={status === STATUS.ERROR} />
+              )}
+
+              {status === STATUS.IDLE && <UploadZone onFileSelected={handleFileSelected} />}
+
+              {status !== STATUS.IDLE && previewUrl && (
+                <img src={previewUrl} alt="Your car photo" className="preview-image" />
+              )}
+
+              {status === STATUS.READY && (
+                <div className="preview-actions">
+                  <button type="button" className="btn-primary" onClick={handleAnalyze}>
+                    Analyze photo
+                  </button>
+                  <button type="button" className="btn-secondary" onClick={handleReset}>
+                    Choose another photo
+                  </button>
+                </div>
+              )}
+
+              {status === STATUS.UPLOADING && (
+                <div>
+                  <div className="progress-bar">
+                    <div className="progress-bar-fill" style={{ width: `${uploadProgress}%` }} />
+                  </div>
+                  <p className="progress-label">Uploading, {uploadProgress}%</p>
+                </div>
+              )}
+
+              {status === STATUS.ANALYZING && <AnalyzingPanel />}
+
+              {status === STATUS.ERROR && (
+                <>
+                  <ErrorBanner message={errorMessage} />
+                  <div className="preview-actions">
+                    <button type="button" className="btn-primary" onClick={handleAnalyze}>
+                      Try again
+                    </button>
+                    <button type="button" className="btn-secondary" onClick={handleReset}>
+                      Choose another photo
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
         </section>
 
         <HowItWorks />
-
-        <section className="workspace card">
-          <ProcessSteps currentIndex={stepIndex} isError={status === STATUS.ERROR} />
-
-          {status === STATUS.ERROR && (
-            <ErrorBanner message={errorMessage} onRetry={handleAnalyze} />
-          )}
-
-          {status === STATUS.IDLE && <UploadZone onFileSelected={handleFileSelected} />}
-
-          {status === STATUS.READY && previewUrl && (
-            <div className="preview-panel">
-              <img src={previewUrl} alt="Selected car issue preview" className="preview-image" />
-              <div className="preview-actions">
-                <button type="button" className="btn-primary" onClick={handleAnalyze}>
-                  Analyze Photo
-                </button>
-                <button type="button" className="btn-secondary" onClick={handleReset}>
-                  Choose a different photo
-                </button>
-              </div>
-            </div>
-          )}
-
-          {status === STATUS.UPLOADING && (
-            <div className="preview-panel">
-              {previewUrl && <img src={previewUrl} alt="Uploading" className="preview-image" />}
-              <div className="progress-bar">
-                <div className="progress-bar-fill" style={{ width: `${uploadProgress}%` }} />
-              </div>
-              <p className="progress-label">Uploading… {uploadProgress}%</p>
-            </div>
-          )}
-
-          {status === STATUS.ANALYZING && (
-            <div className="preview-panel">
-              {previewUrl && <img src={previewUrl} alt="Analyzing" className="preview-image" />}
-              <AnalyzingPanel />
-            </div>
-          )}
-
-          {status === STATUS.SUCCESS && result && (
-            <DiagnosisResult
-              diagnosis={result.diagnosis}
-              imageUrl={result.file?.url || previewUrl}
-              onReset={handleReset}
-            />
-          )}
-
-          {status === STATUS.ERROR && (
-            <div className="preview-panel">
-              {previewUrl && <img src={previewUrl} alt="Failed upload" className="preview-image" />}
-              <div className="preview-actions">
-                <button type="button" className="btn-secondary" onClick={handleReset}>
-                  Start over with a new photo
-                </button>
-              </div>
-            </div>
-          )}
-        </section>
       </main>
 
       <Footer />

@@ -41,7 +41,10 @@ export default function UploadZone({ onFileSelected }) {
         tabIndex={0}
         onClick={() => inputRef.current?.click()}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') inputRef.current?.click()
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            inputRef.current?.click()
+          }
         }}
         onDragOver={(e) => {
           e.preventDefault()
@@ -54,24 +57,9 @@ export default function UploadZone({ onFileSelected }) {
           handleFiles(e.dataTransfer.files)
         }}
       >
-        <svg className="upload-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path
-            d="M12 16V4m0 0-4 4m4-4 4 4"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-        <p className="upload-zone-title">Drag &amp; drop a photo of the issue</p>
-        <p className="upload-zone-subtitle">or click to browse — JPG, PNG, WEBP up to 8MB</p>
+        <p className="upload-zone-title">Drop your photo here</p>
+        <span className="btn-primary" aria-hidden="true">Choose a photo</span>
+        <p className="upload-zone-subtitle">JPG, PNG or WEBP, up to 8 MB</p>
         <input
           ref={inputRef}
           type="file"
@@ -80,7 +68,7 @@ export default function UploadZone({ onFileSelected }) {
           onChange={(e) => handleFiles(e.target.files)}
         />
       </div>
-      {error && <p className="upload-zone-error">{error}</p>}
+      {error && <p className="upload-zone-error" role="alert">{error}</p>}
     </div>
   )
 }

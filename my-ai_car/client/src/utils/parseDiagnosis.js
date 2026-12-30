@@ -5,9 +5,9 @@
 // if it can't confidently find structure.
 
 const SECTION_MARKERS = [
-  { key: 'observation', label: 'What the AI Sees', pattern: /what you see/i },
-  { key: 'cause', label: 'Likely Cause', pattern: /likely cause/i },
-  { key: 'fix', label: 'Recommended Fix', pattern: /recommended fix|next steps/i },
+  { key: 'observation', label: 'What the AI sees', pattern: /what you see/i },
+  { key: 'cause', label: 'Likely cause', pattern: /likely cause/i },
+  { key: 'fix', label: 'Recommended fix', pattern: /recommended fix|next steps/i },
   { key: 'urgency', label: 'Urgency Level', pattern: /urgency level|urgency:/i },
 ]
 
@@ -16,6 +16,8 @@ function cleanChunk(chunk) {
     .replace(/^[\s:*#-]+/, '')
     .replace(/\*\*/g, '')
     .replace(/^\d+\.\s*/, '')
+    // The next section's list number ends up at the end of this chunk.
+    .replace(/\s*\n\s*#*\s*\d+\.\s*$/, '')
     .trim()
 }
 
